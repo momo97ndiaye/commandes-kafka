@@ -15,3 +15,12 @@ spring:
           uri: ${STOCK_SERVICE_URL:http://localhost:8082}
           predicates:
             - Path=/api/stock/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
