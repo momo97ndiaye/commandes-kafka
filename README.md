@@ -21,12 +21,20 @@ Un message rejoué par Kafka ne réserve pas deux fois : `stock-service` garde l
 
 ## Stack
 
-Java 17 · Spring Boot 3.3 · Spring Kafka · Spring Cloud Gateway · Spring Data JPA (H2) · JUnit 5 · Kafka embarqué pour les tests
+Java 17 · Spring Boot 3.3 · Spring Kafka · Spring Cloud Gateway · Spring Data JPA (H2) · JUnit 5 · Kafka embarqué pour les tests · Docker · Prometheus
 
 ## Lancer en local
 
+Tout avec Docker (Kafka, les trois services et Prometheus) :
+
 ```bash
-docker compose up -d                          # Kafka
+docker compose --profile app up -d --build
+```
+
+Ou en développement, Kafka seul dans Docker :
+
+```bash
+docker compose up -d
 mvn -pl stock-service spring-boot:run
 mvn -pl order-service spring-boot:run
 mvn -pl gateway spring-boot:run
@@ -40,6 +48,10 @@ curl localhost:8080/api/stock/SKU-001
 
 `SKU-001` (10 unités) et `SKU-002` (0 unité) sont chargés au démarrage du service du stock.
 
+## Supervision
+
+Chaque service expose `/actuator/health` et `/actuator/prometheus` (HTTP, JVM et clients Kafka). Prometheus les collecte toutes les 15 s : http://localhost:9090.
+
 ## Tests
 
 ```bash
@@ -47,6 +59,8 @@ mvn verify
 ```
 
 Les tests démarrent un broker Kafka embarqué : création, publication, confirmation et rejet d'une commande, rejeu d'un message, produit inconnu.
+
+En CI, les images sont aussi construites et `scripts/smoke-test.sh` vérifie une commande de bout en bout sur la pile Docker.
 
 ## Limites connues
 
