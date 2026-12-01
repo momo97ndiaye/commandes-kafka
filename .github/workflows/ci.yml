@@ -16,3 +16,13 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn -B verify
+
+  compose:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose --profile app up -d --build
+      - run: bash scripts/smoke-test.sh
+      - if: failure()
+        run: docker compose --profile app logs
