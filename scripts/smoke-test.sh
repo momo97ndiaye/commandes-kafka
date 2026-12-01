@@ -26,6 +26,7 @@ done
 echo "Commande $id : $statut"
 [ "$statut" = "CONFIRMED" ]
 
-curl -fs localhost:8082/actuator/prometheus | grep -q 'application="stock-service"'
+metriques=$(curl -fs localhost:8082/actuator/prometheus)
+grep -q 'application="stock-service"' <<< "$metriques"
 attendre localhost:9090/-/ready
 echo "OK"
